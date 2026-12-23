@@ -108,6 +108,41 @@ ${items}
   `.trim()
 }
 
+// Pages about the visitor's own data, and the 404 page. They need a file each: with a
+// top-level 404.html, Cloudflare Pages answers 404 for any address that has no file.
+// These are flat files (pantry.html, not pantry/index.html), so /pantry needs no redirect.
+function appPage(name: string, title: string, description: string): RouteMeta {
+  return {
+    routePath: `/${name}`,
+    outFile: `${name}.html`,
+    title,
+    description,
+    type: 'website',
+    noIndex: true,
+    bodyHtml: `
+    <main>
+      <h1>${escapeHtml(title)}</h1>
+      <p>${escapeHtml(description)}</p>
+      <p><a href="/">Back to Dinner Spinner</a></p>
+    </main>
+  `.trim(),
+  }
+}
+
+const preferences = ['Preferences — Dinner Spinner', 'Set your dietary preferences, spice level, and theme.'] as const
+
+const appPages: RouteMeta[] = [
+  appPage(
+    'pantry',
+    'Pantry — Cook from what you have · Dinner Spinner',
+    'Add the ingredients in your kitchen and discover which recipes you can cook tonight — or how close you are to making them.',
+  ),
+  appPage('favorites', 'Favorites — Dinner Spinner', 'Your saved recipes. Favorites are stored locally on this device.'),
+  appPage('preferences', ...preferences),
+  appPage('history', ...preferences),
+  appPage('404', '404 — Page not found | Dinner Spinner', 'The page you were looking for is not on the menu.'),
+]
+
 const routes: RouteMeta[] = [
   {
     routePath: '/',
@@ -139,6 +174,7 @@ const routes: RouteMeta[] = [
     bodyHtml: recipeBodyHtml(r),
     jsonLd: recipeJsonLd(SITE_URL, r),
   })),
+  ...appPages,
 ]
 
 function buildHtml(template: string, route: RouteMeta): string {
@@ -245,4 +281,4 @@ for (const route of routes) {
   count++
 }
 
-console.log(`Prerendered ${count} routes (1 home + 1 browse + ${recipes.length} recipes)`)
+console.log(`Prerendered ${count} routes (1 home + 1 browse + ${recipes.length} recipes + ${appPages.length} app pages)`)

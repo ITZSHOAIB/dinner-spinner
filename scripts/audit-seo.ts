@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { normalizeSiteUrl } from '../src/lib/seo'
 
@@ -81,6 +81,21 @@ const staticFailures = staticSeoFiles.flatMap(([label, file]) => {
     return [`${label}: missing from dist`]
   }
 })
+
+// dist has a 404.html, so an app route without a file of its own is "not found" when
+// someone opens or reloads it. Recipe pages (`:id`) are prerendered from the catalog.
+const appRoutes = [...readFileSync(resolve(root, 'src/App.tsx'), 'utf8').matchAll(/<Route path="\/([^":]*)"/g)]
+  .map(([, path]) => path)
+  .filter(Boolean)
+for (const path of appRoutes) {
+  if (![`${path}.html`, `${path}/index.html`].some((file) => existsSync(resolve(distDir, file)))) {
+    staticFailures.push(`/${path}: in src/App.tsx but not prerendered; add it to scripts/prerender.ts`)
+  }
+}
+const notFoundPage = resolve(distDir, '404.html')
+if (!existsSync(notFoundPage) || !/name="robots" content="noindex/.test(readFileSync(notFoundPage, 'utf8'))) {
+  staticFailures.push('404.html: missing from dist, or not noindex')
+}
 
 const failures = files
   .map(auditFile)

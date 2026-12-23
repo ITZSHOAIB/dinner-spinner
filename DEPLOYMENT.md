@@ -42,6 +42,7 @@ The repository no longer contains a GitHub Pages workflow or the `gh-pages`
 dependency. After the first Cloudflare deployment succeeds, disable GitHub Pages in
 the repository's **Settings** -> **Pages** to avoid serving the retired site.
 
-There is intentionally no top-level `404.html`. Cloudflare Pages then uses its
-native SPA fallback for unknown client-side routes, while prerendered recipe pages,
-`robots.txt`, `sitemap.xml`, and other static SEO files are still served directly.
+The build writes a top-level `404.html`, so Cloudflare Pages answers unknown addresses
+with a real 404 instead of the home page. That turns off its SPA fallback, so every
+route in `src/App.tsx` needs a prerendered file from `scripts/prerender.ts`;
+`yarn audit-seo` fails when one is missing.

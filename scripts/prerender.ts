@@ -89,6 +89,7 @@ function homeBodyHtml(): string {
       <p>A playful meal picker for couples and families. Spin three reels — cuisine, style, and protein — or filter by time and dietary needs to get curated recipe suggestions.</p>
       <p>Browse the <a href="/recipes/">full recipe collection</a> (${recipes.length}+ Bengali, Indian, Chinese, Asian, Continental, Mexican and Mediterranean dishes).</p>
     </main>
+    <footer>Made by <a href="https://sohab.dev">Sohab Sk</a></footer>
   `.trim()
 }
 
